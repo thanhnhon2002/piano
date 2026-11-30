@@ -213,6 +213,38 @@
   @media (max-width: 480px) { .visitors { display: block; margin-top: 2px; } .visitors .sep { display: none; } }
   .credits { font-size: .72rem; margin-top: 4px; opacity: .8; }
 </style>
+
+<script>
+/* Giao diện dùng chung cho mọi app ThanhNhon: chọn ở trang chủ, lưu ở localStorage "tn-theme" (auto | light | dark) */
+(function () {
+  var mq = matchMedia('(prefers-color-scheme: dark)');
+  function apply() {
+    var t = 'auto';
+    try { t = localStorage.getItem('tn-theme') || 'auto'; } catch (e) {}
+    var dark = t === 'dark' || (t === 'auto' && mq.matches);
+    var root = document.documentElement;
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    root.setAttribute('data-theme-pref', t);
+    document.dispatchEvent(new Event('tn-theme'));
+  }
+  apply();
+  addEventListener('storage', function (e) { if (e.key === 'tn-theme') apply(); });
+  if (mq.addEventListener) mq.addEventListener('change', apply);
+  window.tnSetTheme = function (t) { try { localStorage.setItem('tn-theme', t); } catch (e) {} apply(); };
+})();
+</script>
+<style>
+  :root[data-theme="light"] {
+    --bg: #f6f3ee; --card: #ffffff; --ink: #1f1d1a; --muted: #6b665e;
+    --line: #2a2723; --accent: #2f6fde; --good: #1f9d55; --bad: #d64545;
+    --border: #e4dfd6; --key-hl: #ffd34d; --dim: #9a948a; color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #17161a; --card: #222127; --ink: #f1eee8; --muted: #a39e95;
+    --line: #e9e5dd; --accent: #6b9bff; --good: #3ccf7f; --bad: #ff6b6b;
+    --border: #34323a; --key-hl: #e0b020; --dim: #77726b; color-scheme: dark;
+  }
+</style>
 </head>
 <body>
 <div class="fx" id="fx" aria-hidden="true"><canvas id="fxCanvas"></canvas></div>

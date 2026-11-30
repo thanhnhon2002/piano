@@ -23,6 +23,42 @@ LOCAL_JS = ROOT / "src" / "local.js"
 MY_SONGS = ROOT / "my-songs"
 SCORE_EXT = {".mid", ".midi", ".mxl", ".musicxml", ".xml"}
 
+# Giao diện sáng/tối dùng chung cho mọi app ThanhNhon (chọn ở trang chủ thanhnhon2002.github.io)
+# – CHỈ gắn vào bản web (index.html). Bản gửi riêng vẫn tự theo máy như cũ.
+WEB_HEAD = """
+<script>
+/* Giao diện dùng chung cho mọi app ThanhNhon: chọn ở trang chủ, lưu ở localStorage "tn-theme" (auto | light | dark) */
+(function () {
+  var mq = matchMedia('(prefers-color-scheme: dark)');
+  function apply() {
+    var t = 'auto';
+    try { t = localStorage.getItem('tn-theme') || 'auto'; } catch (e) {}
+    var dark = t === 'dark' || (t === 'auto' && mq.matches);
+    var root = document.documentElement;
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    root.setAttribute('data-theme-pref', t);
+    document.dispatchEvent(new Event('tn-theme'));
+  }
+  apply();
+  addEventListener('storage', function (e) { if (e.key === 'tn-theme') apply(); });
+  if (mq.addEventListener) mq.addEventListener('change', apply);
+  window.tnSetTheme = function (t) { try { localStorage.setItem('tn-theme', t); } catch (e) {} apply(); };
+})();
+</script>
+<style>
+  :root[data-theme="light"] {
+    --bg: #f6f3ee; --card: #ffffff; --ink: #1f1d1a; --muted: #6b665e;
+    --line: #2a2723; --accent: #2f6fde; --good: #1f9d55; --bad: #d64545;
+    --border: #e4dfd6; --key-hl: #ffd34d; --dim: #9a948a; color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #17161a; --card: #222127; --ink: #f1eee8; --muted: #a39e95;
+    --line: #e9e5dd; --accent: #6b9bff; --good: #3ccf7f; --bad: #ff6b6b;
+    --border: #34323a; --key-hl: #e0b020; --dim: #77726b; color-scheme: dark;
+  }
+</style>
+"""
+
 # Thống kê lượt truy cập (GoatCounter) – CHỈ gắn vào bản web (index.html),
 # không gắn vào file PianoNoteRecognition.html dùng để gửi riêng.
 GOATCOUNTER = "nhonpiano"
@@ -160,9 +196,10 @@ def main():
     html = html.replace("/*__LOCAL_CODE__*/", "")
     OUT.write_text(html, encoding="utf-8", newline="\n")
     # Bản web: app nằm ngay ở link gốc của GitHub Pages (link ngắn, không chuyển hướng)
-    if html.count("</body>") != 1:
-        raise SystemExit("Không tìm thấy </body> để gắn thống kê")
-    INDEX.write_text(html.replace("</body>", WEB_ONLY + "</body>"), encoding="utf-8", newline="\n")
+    if html.count("</body>") != 1 or html.count("</head>") != 1:
+        raise SystemExit("Không tìm thấy </head> / </body> để gắn phần chỉ có ở bản web")
+    web = html.replace("</head>", WEB_HEAD + "</head>").replace("</body>", WEB_ONLY + "</body>")
+    INDEX.write_text(web, encoding="utf-8", newline="\n")
     print(f"{OUT.name}: {OUT.stat().st_size / 1024:.0f} KB, {len(samples)} mẫu piano "
           f"(midi {min(samples)}–{max(samples)})")
 
