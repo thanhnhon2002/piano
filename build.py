@@ -27,6 +27,15 @@ SCORE_EXT = {".mid", ".midi", ".mxl", ".musicxml", ".xml"}
 # không gắn vào file PianoNoteRecognition.html dùng để gửi riêng.
 GOATCOUNTER = "nhonpiano"
 WEB_ONLY = """
+<!-- Nút về trang chủ ThanhNhon Apps – chỉ có ở bản web -->
+<a class="tn-home" href="https://thanhnhon2002.github.io/" title="Về trang chủ ThanhNhon Apps" aria-label="Về trang chủ ThanhNhon Apps"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></a>
+<style>
+  .tn-home { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); z-index: 60;
+    width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; text-decoration: none;
+    border: 1px solid var(--border); background: var(--card); color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .tn-home:hover { color: var(--accent, var(--ink)); }
+  .tn-home svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
 <!-- Thống kê lượt truy cập: GoatCounter (không dùng cookie) – chỉ có ở bản web -->
 <script data-goatcounter="https://__GC__.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
