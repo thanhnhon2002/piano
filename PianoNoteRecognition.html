@@ -1798,6 +1798,8 @@ function startPractice(kind = state.phase) {
   updateMidiUI();
   renderPractice(true);
 }
+let NOTE_GAP = 1; // hệ số khoảng cách giữa các nốt (bản local đặt rộng hơn)
+let noteSpace = dt => (26 + 10 * Math.min(dt, 2)) * NOTE_GAP; // khoảng cách sau nốt dài dt phách
 function layoutPractice() {
   const p = state.prac, key = p.piece.key || 0, keyAcc = keyAccOf(key), items = [];
   p.lanes.forEach((ln, li) => {
@@ -1821,11 +1823,11 @@ function layoutPractice() {
   p.barXs = []; p.events = [];
   times.forEach((t, k) => {
     const its = byT.get(t), bar = Math.max(...its.map(n => n.bar));
-    if (bar > lastBar) { if (k) { p.barXs.push(u + 4); u += 10; } lastBar = bar; }
+    if (bar > lastBar) { if (k) { p.barXs.push(u + 4); u += 10 * NOTE_GAP; } lastBar = bar; }
     if (its.some(n => !n.rest && n.sign != null)) u += 12;
     const dt = k + 1 < times.length ? times[k + 1] - t : Math.max(...its.map(n => n.beats)), x = u + 14;
     its.forEach(n => { n.x = x; });
-    u += 26 + 10 * Math.min(dt, 2) + (its.some(n => n.dot) ? 6 : 0);
+    u += noteSpace(dt) + (its.some(n => n.dot) ? 6 : 0);
     const play = its.filter(n => !n.rest).sort((x1, y1) => x1.lane - y1.lane);
     if (play.length) p.events.push({ t, x, notes: play });
   });
@@ -1934,6 +1936,9 @@ function buildPracticeSvg() {
   });
   p.moved = false;
 }
+function escapeHTML(value) {
+  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
 function renderPractice(rebuild) {
   const p = state.prac;
   if (!p || !(state.phase in PRAC)) return;
@@ -1968,7 +1973,7 @@ function renderPractice(rebuild) {
   $("result").innerHTML = p.demo >= 0
     ? '<div class="big">🎧 Đang phát mẫu…</div><span class="hint">Bấm ⏹ Dừng hoặc bấm phím để tự chơi</span>'
     : !p.start
-      ? `<div class="small"><b>${p.piece.name}</b> · ${HAND_NAMES[p.hand]}</div><span class="hint desc">${p.piece.desc}</span>` +
+      ? `<div class="small"><b>${escapeHTML(p.piece.name)}</b> · ${HAND_NAMES[p.hand]}</div><span class="hint desc">${escapeHTML(p.piece.desc)}</span>` +
         `<span class="hint">Bấm ${two && ev.notes.length > 1 ? "các nốt" : "nốt"} đầu tiên để bắt đầu: ${parts.replace(/class="big"/g, "")}</span>`
       : `<div class="big"${two ? ' style="font-size:1.4rem"' : ""}>${parts}</div>` +
         `<div class="small">${two ? "Bước" : "Nốt"} ${p.idx + 1}/${E.length} · Sai ${p.errors}</div>`;
@@ -2017,7 +2022,7 @@ function finishPractice() {
   const b = showBurst(stars === 3 ? "PERFECT!" : "DONE!", stars === 3 ? "🏆" : "🎉", starText(stars), c[0], c[1]);
   launchConfetti(stars === 3 ? 40 : 24, [c[0], c[1], "#ffffff", "#fde047"], b);
   setTimeout(() => celebrateSound(stars === 3), 350);
-  track("done", p.kind + "-" + p.piece.id + (p.hand === "lh" ? "-trai" : p.hand === "both" ? "-2tay" : ""));
+  if (!p.piece.user) track("done", p.kind + "-" + p.piece.id + (p.hand === "lh" ? "-trai" : p.hand === "both" ? "-2tay" : ""));
 }
 // Nghe mẫu: bài hát luôn phát cả 2 tay (tay đang luyện được tô màu); luyện ngón phát tay đang chọn
 function startDemo() {

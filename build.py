@@ -190,15 +190,17 @@ def main():
     # Bản local: gắn thêm src/local.js + nhúng các file bài trong my-songs/
     files = sorted(f for f in MY_SONGS.glob("*") if f.suffix.lower() in SCORE_EXT) if MY_SONGS.is_dir() else []
     my = json.dumps([{"name": f.name, "data": b64(f)} for f in files], ensure_ascii=False)
-    local_js = LOCAL_JS.read_text(encoding="utf-8").replace("/*__MY_FILES__*/[]", my)
+    practice_js = LOCAL_JS.read_text(encoding="utf-8")
+    local_js = practice_js.replace("/*__MY_FILES__*/null", my)
     LOCAL.write_text(html.replace("/*__LOCAL_CODE__*/", local_js), encoding="utf-8", newline="\n")
     print(f"{LOCAL.name}: {len(files)} bài trong my-songs/")
+    web = html.replace("/*__LOCAL_CODE__*/", practice_js.replace("/*__MY_FILES__*/", ""))
     html = html.replace("/*__LOCAL_CODE__*/", "")
     OUT.write_text(html, encoding="utf-8", newline="\n")
     # Bản web: app nằm ngay ở link gốc của GitHub Pages (link ngắn, không chuyển hướng)
     if html.count("</body>") != 1 or html.count("</head>") != 1:
         raise SystemExit("Không tìm thấy </head> / </body> để gắn phần chỉ có ở bản web")
-    web = html.replace("</head>", WEB_HEAD + "</head>").replace("</body>", WEB_ONLY + "</body>")
+    web = web.replace("</head>", WEB_HEAD + "</head>").replace("</body>", WEB_ONLY + "</body>")
     INDEX.write_text(web, encoding="utf-8", newline="\n")
     print(f"{OUT.name}: {OUT.stat().st_size / 1024:.0f} KB, {len(samples)} mẫu piano "
           f"(midi {min(samples)}–{max(samples)})")

@@ -55,10 +55,9 @@ Bản web dùng [GoatCounter](https://nhonpiano.goatcounter.com) (không cookie,
 
 File `PianoNoteRecognition.html` gửi riêng không chứa phần thống kê.
 
-## Bản dùng riêng trên máy (Bài của tôi)
+## Bài của tôi
 
-`python build.py` tạo thêm file `PianoLocal.html` – bản chỉ dùng trên máy mình, **không đưa lên GitHub**
-(đã có trong `.gitignore`). Bản này có thêm mục **🎼 Bài của tôi** trong tab Bài hát:
+Trong tab Bài hát của bản web và `PianoLocal.html`, bạn có thể nhập bản nhạc vào mục **🎼 Bài của tôi**.
 
 - Bấm **📂 Thêm bài** (hoặc kéo thả file vào trang) để nhập bài từ file **MusicXML** (`.musicxml`, `.mxl`)
   hoặc **MIDI** (`.mid`). Bài được lưu trong trình duyệt, xóa bằng nút **🗑 Xóa bài**.
@@ -72,10 +71,10 @@ File `PianoNoteRecognition.html` gửi riêng không chứa phần thống kê.
 
 ```
 PianoNoteRecognition.html        ← file hoàn chỉnh (được tạo bởi build.py), dùng để chia sẻ
-index.html                       ← bản giống hệt, là trang chính của GitHub Pages
+index.html                       ← trang GitHub Pages, có công cụ luyện tập và nhập bài
 PianoLocal.html                  ← bản dùng riêng trên máy, có "Bài của tôi" (không đưa lên GitHub)
 my-songs/                        ← file MusicXML / MIDI của riêng mình (không đưa lên GitHub)
-src/local.js                     ← mã nhập bài từ file, chỉ gắn vào PianoLocal.html
+src/local.js                     ← mã nhập bài và công cụ luyện tập cho bản web và bản local
 src/PianoNoteRecognition.src.html← mã nguồn (sửa ở đây)
 assets/NotoMusic-music.woff2     ← font ký hiệu âm nhạc
 assets/piano/*.mp3               ← mẫu âm thanh piano (3 giây/mẫu)
